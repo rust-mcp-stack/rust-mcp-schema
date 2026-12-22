@@ -3,6 +3,9 @@
 //! - `ServerResult` custom `Deserialize` routes `input_required` vs concrete results,
 //! - InputRequired retry stamping (`with_input_responses` / `with_request_state`),
 //! - `_meta` stamping via `RequestFromClient::with_meta`.
+
+mod test_schema_utils;
+
 use rust_mcp_schema::schema_utils::*;
 use rust_mcp_schema::*;
 

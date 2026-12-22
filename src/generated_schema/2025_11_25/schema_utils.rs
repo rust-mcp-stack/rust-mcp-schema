@@ -2369,10 +2369,91 @@ fn try_from_multi_select_schema(
     }
 }
 
+fn is_supported_primitive_schema(map: &serde_json::Map<String, Value>) -> bool {
+    match map.get("type") {
+        Some(type_value) => matches!(
+            type_value.as_str(),
+            Some("string" | "number" | "integer" | "boolean" | "array")
+        ),
+        None => map.contains_key("enum") || map.contains_key("oneOf"),
+    }
+}
+
+/// Projects an exact nullable wrapper (`anyOf` or legacy type union) onto its non-null
+/// schema, if that schema has a supported type.
+fn normalize_nullable_primitive_schema(
+    map: &serde_json::Map<String, Value>,
+) -> Option<serde_json::Map<String, Value>> {
+    if let Some(any_of) = map.get("anyOf") {
+        let branches = any_of.as_array()?;
+        let mut non_null_branch: Option<&serde_json::Map<String, Value>> = None;
+        let mut has_null_branch = false;
+
+        for branch in branches {
+            let branch_obj = branch.as_object()?;
+            let is_null_branch =
+                branch_obj.len() == 1 && branch_obj.get("type").and_then(Value::as_str) == Some("null");
+            if is_null_branch {
+                has_null_branch = true;
+                continue;
+            }
+            if non_null_branch.replace(branch_obj).is_some() {
+                return None;
+            }
+        }
+
+        if !has_null_branch {
+            return None;
+        }
+        let mut projected = non_null_branch?.clone();
+        for (key, value) in map {
+            if key != "anyOf" {
+                projected.insert(key.clone(), value.clone());
+            }
+        }
+        if !is_supported_primitive_schema(&projected) {
+            return None;
+        }
+        return Some(projected);
+    }
+
+    let types = map.get("type")?.as_array()?;
+    if types.len() != 2 {
+        return None;
+    }
+    let first = types.first()?.as_str()?;
+    let second = types.get(1)?.as_str()?;
+    let non_null_type = match (first, second) {
+        ("null", other) if other != "null" => other,
+        (other, "null") if other != "null" => other,
+        _ => return None,
+    };
+    let mut normalized = map.clone();
+    normalized.insert("type".to_string(), Value::String(non_null_type.to_string()));
+    if !is_supported_primitive_schema(&normalized) {
+        return None;
+    }
+    Some(normalized)
+}
+
+/// Converts a JSON schema map into a primitive schema definition.
+///
+/// Nullable wrappers (`anyOf` with a `null` branch, or legacy `["T", "null"]` type
+/// unions) are projected to the non-null primitive. Optionality stays represented by
+/// the enclosing `required` list.
 impl TryFrom<&serde_json::Map<String, Value>> for PrimitiveSchemaDefinition {
     type Error = RpcError;
 
     fn try_from(value: &serde_json::Map<String, serde_json::Value>) -> result::Result<Self, Self::Error> {
+        if value.contains_key("type") && value.contains_key("anyOf") {
+            return Err(RpcError::parse_error()
+                .with_message("schema cannot specify both 'type' and 'anyOf'".to_string()));
+        }
+
+        // 0. Normalize nullable wrappers before enum/array detection.
+        let normalized = normalize_nullable_primitive_schema(value);
+        let value = normalized.as_ref().unwrap_or(value);
+
         // 1. First: detect enum schemas (they look like strings but have enum/oneOf)
         if value.contains_key("enum") || value.contains_key("oneOf") {
             return try_from_enum_schema(value);
