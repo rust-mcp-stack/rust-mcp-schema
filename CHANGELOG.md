@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/rust-mcp-stack/rust-mcp-schema/compare/v2.0.0...v2.1.0) (2026-12-22)
+
+
+### 🚀 Features
+
+* **schema-utils:** Accept nullable Option wrappers in ([10af3f5](https://github.com/rust-mcp-stack/rust-mcp-schema/commit/10af3f5c7eec8d846fd9b3b88cf3ff08a9731be8))
+
 ## [2.0.0](https://github.com/rust-mcp-stack/rust-mcp-schema/compare/v1.0.0...v2.0.0) (2026-08-22)
 
 
