@@ -9,3 +9,4 @@ settings.json
 .coverage
 *.lcov
 *.profraw
+.opencode
