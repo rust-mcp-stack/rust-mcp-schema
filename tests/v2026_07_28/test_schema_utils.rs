@@ -309,3 +309,118 @@ fn generic_result_complete_and_with_meta() {
     assert_eq!(wire["resultType"], "complete");
     assert!(wire.get("_meta").is_some());
 }
+
+#[test]
+fn cache_scope_defaults_are_private() {
+    assert_eq!(CacheableResultCacheScope::default(), CacheableResultCacheScope::Private);
+    assert_eq!(DiscoverResultCacheScope::default(), DiscoverResultCacheScope::Private);
+    assert_eq!(ListPromptsResultCacheScope::default(), ListPromptsResultCacheScope::Private);
+    assert_eq!(
+        ListResourceTemplatesResultCacheScope::default(),
+        ListResourceTemplatesResultCacheScope::Private
+    );
+    assert_eq!(
+        ListResourcesResultCacheScope::default(),
+        ListResourcesResultCacheScope::Private
+    );
+    assert_eq!(ListToolsResultCacheScope::default(), ListToolsResultCacheScope::Private);
+    assert_eq!(ReadResourceResultCacheScope::default(), ReadResourceResultCacheScope::Private);
+}
+
+#[test]
+fn list_result_constructors_builders_and_defaults() {
+    let tools = ListToolsResult::new(vec![]);
+    assert_eq!(tools.result_type, ResultType::COMPLETE);
+    assert_eq!(tools.cache_scope, ListToolsResultCacheScope::Private);
+    assert_eq!(tools.ttl_ms, 0);
+    assert!(tools.next_cursor.is_none());
+    assert!(tools.meta.is_none());
+
+    let tools_built = ListToolsResult::default()
+        .with_cache_scope(ListToolsResultCacheScope::Public)
+        .with_ttl_ms(300_000)
+        .with_next_cursor("cursor-1")
+        .with_meta(Some(ResultMetaObject::default()));
+    assert_eq!(tools_built.cache_scope, ListToolsResultCacheScope::Public);
+    assert_eq!(tools_built.ttl_ms, 300_000);
+    assert_eq!(tools_built.next_cursor.as_deref(), Some("cursor-1"));
+    assert!(tools_built.meta.is_some());
+    let wire = serde_json::to_value(&tools_built).expect("ListToolsResult should serialize");
+    assert_eq!(wire["resultType"], "complete");
+    assert_eq!(wire["cacheScope"], "public");
+    assert_eq!(wire["ttlMs"], 300_000);
+    assert_eq!(wire["nextCursor"], "cursor-1");
+
+    let resources = ListResourcesResult::default()
+        .with_cache_scope(ListResourcesResultCacheScope::Public)
+        .with_ttl_ms(60_000)
+        .with_next_cursor("r-1")
+        .with_meta(Some(ResultMetaObject::default()));
+    assert_eq!(resources.result_type, ResultType::COMPLETE);
+    assert_eq!(resources.cache_scope, ListResourcesResultCacheScope::Public);
+    assert_eq!(resources.ttl_ms, 60_000);
+    assert_eq!(resources.next_cursor.as_deref(), Some("r-1"));
+    assert!(resources.meta.is_some());
+
+    let templates = ListResourceTemplatesResult::default()
+        .with_cache_scope(ListResourceTemplatesResultCacheScope::Public)
+        .with_ttl_ms(30_000)
+        .with_next_cursor("t-1")
+        .with_meta(Some(ResultMetaObject::default()));
+    assert_eq!(templates.result_type, ResultType::COMPLETE);
+    assert_eq!(templates.cache_scope, ListResourceTemplatesResultCacheScope::Public);
+    assert_eq!(templates.ttl_ms, 30_000);
+    assert_eq!(templates.next_cursor.as_deref(), Some("t-1"));
+    assert!(templates.meta.is_some());
+
+    let prompts = ListPromptsResult::default()
+        .with_cache_scope(ListPromptsResultCacheScope::Public)
+        .with_ttl_ms(10_000)
+        .with_next_cursor("p-1")
+        .with_meta(Some(ResultMetaObject::default()));
+    assert_eq!(prompts.result_type, ResultType::COMPLETE);
+    assert_eq!(prompts.cache_scope, ListPromptsResultCacheScope::Public);
+    assert_eq!(prompts.ttl_ms, 10_000);
+    assert_eq!(prompts.next_cursor.as_deref(), Some("p-1"));
+    assert!(prompts.meta.is_some());
+}
+
+#[test]
+fn read_prompt_discover_and_subscriptions_constructors() {
+    let read = ReadResourceResult::default()
+        .with_cache_scope(ReadResourceResultCacheScope::Public)
+        .with_ttl_ms(3_600_000)
+        .with_meta(Some(ResultMetaObject::default()));
+    assert_eq!(read.result_type, ResultType::COMPLETE);
+    assert_eq!(read.cache_scope, ReadResourceResultCacheScope::Public);
+    assert_eq!(read.ttl_ms, 3_600_000);
+    assert!(read.meta.is_some());
+
+    let prompt = GetPromptResult::default()
+        .with_description("Prompt description")
+        .with_meta(Some(ResultMetaObject::default()));
+    assert_eq!(prompt.result_type, ResultType::COMPLETE);
+    assert_eq!(prompt.description.as_deref(), Some("Prompt description"));
+    assert!(prompt.meta.is_some());
+
+    let discover = DiscoverResult::new(ServerCapabilities::default(), vec!["2026-07-28".to_string()])
+        .with_instructions("Use carefully")
+        .with_cache_scope(DiscoverResultCacheScope::Public)
+        .with_ttl_ms(120_000)
+        .with_meta(Some(ResultMetaObject::default()));
+    assert_eq!(discover.result_type, ResultType::COMPLETE);
+    assert_eq!(discover.instructions.as_deref(), Some("Use carefully"));
+    assert_eq!(discover.cache_scope, DiscoverResultCacheScope::Public);
+    assert_eq!(discover.ttl_ms, 120_000);
+    assert_eq!(discover.supported_versions, vec!["2026-07-28"]);
+    assert!(discover.meta.is_some());
+
+    let sub = SubscriptionsListenResult::new(SubscriptionsListenResultMetaObject {
+        io_modelcontextprotocol_server_info: None,
+        io_modelcontextprotocol_subscription_id: RequestId::Integer(1),
+        extra: None,
+    });
+    assert_eq!(sub.result_type, ResultType::COMPLETE);
+    let wire = serde_json::to_value(&sub).expect("SubscriptionsListenResult should serialize");
+    assert_eq!(wire["resultType"], "complete");
+}

@@ -2880,6 +2880,351 @@ impl Result {
     }
 }
 
+//********************************************//
+//** CacheScope Defaults & Result Builders  **//
+//********************************************//
+
+#[allow(clippy::derivable_impls)]
+impl Default for CacheableResultCacheScope {
+    fn default() -> Self {
+        Self::Private
+    }
+}
+
+#[allow(clippy::derivable_impls)]
+impl Default for DiscoverResultCacheScope {
+    fn default() -> Self {
+        Self::Private
+    }
+}
+
+#[allow(clippy::derivable_impls)]
+impl Default for ListPromptsResultCacheScope {
+    fn default() -> Self {
+        Self::Private
+    }
+}
+
+#[allow(clippy::derivable_impls)]
+impl Default for ListResourceTemplatesResultCacheScope {
+    fn default() -> Self {
+        Self::Private
+    }
+}
+
+#[allow(clippy::derivable_impls)]
+impl Default for ListResourcesResultCacheScope {
+    fn default() -> Self {
+        Self::Private
+    }
+}
+
+#[allow(clippy::derivable_impls)]
+impl Default for ListToolsResultCacheScope {
+    fn default() -> Self {
+        Self::Private
+    }
+}
+
+#[allow(clippy::derivable_impls)]
+impl Default for ReadResourceResultCacheScope {
+    fn default() -> Self {
+        Self::Private
+    }
+}
+
+impl ListToolsResult {
+    /// Creates a [`ListToolsResult`] with `result_type: "complete"`, `cache_scope: Private`, and `ttl_ms: 0`.
+    pub fn new(tools: Vec<Tool>) -> Self {
+        Self {
+            cache_scope: ListToolsResultCacheScope::default(),
+            meta: None,
+            next_cursor: None,
+            result_type: ResultType::COMPLETE.to_string(),
+            tools,
+            ttl_ms: 0,
+        }
+    }
+
+    /// Sets the intended cache scope (`Private` or `Public`).
+    pub fn with_cache_scope(mut self, cache_scope: ListToolsResultCacheScope) -> Self {
+        self.cache_scope = cache_scope;
+        self
+    }
+
+    /// Sets the cache freshness hint in milliseconds.
+    pub fn with_ttl_ms(mut self, ttl_ms: u64) -> Self {
+        self.ttl_ms = ttl_ms;
+        self
+    }
+
+    /// Sets the pagination cursor for fetching the next page.
+    pub fn with_next_cursor<T: Into<String>>(mut self, next_cursor: T) -> Self {
+        self.next_cursor = Some(next_cursor.into());
+        self
+    }
+
+    /// Attaches optional result metadata (`_meta`).
+    pub fn with_meta(mut self, meta: Option<ResultMetaObject>) -> Self {
+        self.meta = meta;
+        self
+    }
+}
+
+impl Default for ListToolsResult {
+    fn default() -> Self {
+        Self::new(Vec::new())
+    }
+}
+
+impl ListResourcesResult {
+    /// Creates a [`ListResourcesResult`] with `result_type: "complete"`, `cache_scope: Private`, and `ttl_ms: 0`.
+    pub fn new(resources: Vec<Resource>) -> Self {
+        Self {
+            cache_scope: ListResourcesResultCacheScope::default(),
+            meta: None,
+            next_cursor: None,
+            resources,
+            result_type: ResultType::COMPLETE.to_string(),
+            ttl_ms: 0,
+        }
+    }
+
+    /// Sets the intended cache scope (`Private` or `Public`).
+    pub fn with_cache_scope(mut self, cache_scope: ListResourcesResultCacheScope) -> Self {
+        self.cache_scope = cache_scope;
+        self
+    }
+
+    /// Sets the cache freshness hint in milliseconds.
+    pub fn with_ttl_ms(mut self, ttl_ms: u64) -> Self {
+        self.ttl_ms = ttl_ms;
+        self
+    }
+
+    /// Sets the pagination cursor for fetching the next page.
+    pub fn with_next_cursor<T: Into<String>>(mut self, next_cursor: T) -> Self {
+        self.next_cursor = Some(next_cursor.into());
+        self
+    }
+
+    /// Attaches optional result metadata (`_meta`).
+    pub fn with_meta(mut self, meta: Option<ResultMetaObject>) -> Self {
+        self.meta = meta;
+        self
+    }
+}
+
+impl Default for ListResourcesResult {
+    fn default() -> Self {
+        Self::new(Vec::new())
+    }
+}
+
+impl ListResourceTemplatesResult {
+    /// Creates a [`ListResourceTemplatesResult`] with `result_type: "complete"`, `cache_scope: Private`, and `ttl_ms: 0`.
+    pub fn new(resource_templates: Vec<ResourceTemplate>) -> Self {
+        Self {
+            cache_scope: ListResourceTemplatesResultCacheScope::default(),
+            meta: None,
+            next_cursor: None,
+            resource_templates,
+            result_type: ResultType::COMPLETE.to_string(),
+            ttl_ms: 0,
+        }
+    }
+
+    /// Sets the intended cache scope (`Private` or `Public`).
+    pub fn with_cache_scope(mut self, cache_scope: ListResourceTemplatesResultCacheScope) -> Self {
+        self.cache_scope = cache_scope;
+        self
+    }
+
+    /// Sets the cache freshness hint in milliseconds.
+    pub fn with_ttl_ms(mut self, ttl_ms: u64) -> Self {
+        self.ttl_ms = ttl_ms;
+        self
+    }
+
+    /// Sets the pagination cursor for fetching the next page.
+    pub fn with_next_cursor<T: Into<String>>(mut self, next_cursor: T) -> Self {
+        self.next_cursor = Some(next_cursor.into());
+        self
+    }
+
+    /// Attaches optional result metadata (`_meta`).
+    pub fn with_meta(mut self, meta: Option<ResultMetaObject>) -> Self {
+        self.meta = meta;
+        self
+    }
+}
+
+impl Default for ListResourceTemplatesResult {
+    fn default() -> Self {
+        Self::new(Vec::new())
+    }
+}
+
+impl ListPromptsResult {
+    /// Creates a [`ListPromptsResult`] with `result_type: "complete"`, `cache_scope: Private`, and `ttl_ms: 0`.
+    pub fn new(prompts: Vec<Prompt>) -> Self {
+        Self {
+            cache_scope: ListPromptsResultCacheScope::default(),
+            meta: None,
+            next_cursor: None,
+            prompts,
+            result_type: ResultType::COMPLETE.to_string(),
+            ttl_ms: 0,
+        }
+    }
+
+    /// Sets the intended cache scope (`Private` or `Public`).
+    pub fn with_cache_scope(mut self, cache_scope: ListPromptsResultCacheScope) -> Self {
+        self.cache_scope = cache_scope;
+        self
+    }
+
+    /// Sets the cache freshness hint in milliseconds.
+    pub fn with_ttl_ms(mut self, ttl_ms: u64) -> Self {
+        self.ttl_ms = ttl_ms;
+        self
+    }
+
+    /// Sets the pagination cursor for fetching the next page.
+    pub fn with_next_cursor<T: Into<String>>(mut self, next_cursor: T) -> Self {
+        self.next_cursor = Some(next_cursor.into());
+        self
+    }
+
+    /// Attaches optional result metadata (`_meta`).
+    pub fn with_meta(mut self, meta: Option<ResultMetaObject>) -> Self {
+        self.meta = meta;
+        self
+    }
+}
+
+impl Default for ListPromptsResult {
+    fn default() -> Self {
+        Self::new(Vec::new())
+    }
+}
+
+impl ReadResourceResult {
+    /// Creates a [`ReadResourceResult`] with `result_type: "complete"`, `cache_scope: Private`, and `ttl_ms: 0`.
+    pub fn new(contents: Vec<ReadResourceContent>) -> Self {
+        Self {
+            cache_scope: ReadResourceResultCacheScope::default(),
+            contents,
+            meta: None,
+            result_type: ResultType::COMPLETE.to_string(),
+            ttl_ms: 0,
+        }
+    }
+
+    /// Sets the intended cache scope (`Private` or `Public`).
+    pub fn with_cache_scope(mut self, cache_scope: ReadResourceResultCacheScope) -> Self {
+        self.cache_scope = cache_scope;
+        self
+    }
+
+    /// Sets the cache freshness hint in milliseconds.
+    pub fn with_ttl_ms(mut self, ttl_ms: u64) -> Self {
+        self.ttl_ms = ttl_ms;
+        self
+    }
+
+    /// Attaches optional result metadata (`_meta`).
+    pub fn with_meta(mut self, meta: Option<ResultMetaObject>) -> Self {
+        self.meta = meta;
+        self
+    }
+}
+
+impl Default for ReadResourceResult {
+    fn default() -> Self {
+        Self::new(Vec::new())
+    }
+}
+
+impl GetPromptResult {
+    /// Creates a [`GetPromptResult`] with `result_type: "complete"`.
+    pub fn new(messages: Vec<PromptMessage>) -> Self {
+        Self {
+            description: None,
+            messages,
+            meta: None,
+            result_type: ResultType::COMPLETE.to_string(),
+        }
+    }
+
+    /// Sets an optional description for the prompt.
+    pub fn with_description<T: Into<String>>(mut self, description: T) -> Self {
+        self.description = Some(description.into());
+        self
+    }
+
+    /// Attaches optional result metadata (`_meta`).
+    pub fn with_meta(mut self, meta: Option<ResultMetaObject>) -> Self {
+        self.meta = meta;
+        self
+    }
+}
+
+impl Default for GetPromptResult {
+    fn default() -> Self {
+        Self::new(Vec::new())
+    }
+}
+
+impl DiscoverResult {
+    /// Creates a [`DiscoverResult`] with `result_type: "complete"`, `cache_scope: Private`, and `ttl_ms: 0`.
+    pub fn new(capabilities: ServerCapabilities, supported_versions: Vec<String>) -> Self {
+        Self {
+            cache_scope: DiscoverResultCacheScope::default(),
+            capabilities,
+            instructions: None,
+            meta: None,
+            result_type: ResultType::COMPLETE.to_string(),
+            supported_versions,
+            ttl_ms: 0,
+        }
+    }
+
+    /// Sets optional natural-language instructions for clients/models.
+    pub fn with_instructions<T: Into<String>>(mut self, instructions: T) -> Self {
+        self.instructions = Some(instructions.into());
+        self
+    }
+
+    /// Sets the intended cache scope (`Private` or `Public`).
+    pub fn with_cache_scope(mut self, cache_scope: DiscoverResultCacheScope) -> Self {
+        self.cache_scope = cache_scope;
+        self
+    }
+
+    /// Sets the cache freshness hint in milliseconds.
+    pub fn with_ttl_ms(mut self, ttl_ms: u64) -> Self {
+        self.ttl_ms = ttl_ms;
+        self
+    }
+
+    /// Attaches optional result metadata (`_meta`).
+    pub fn with_meta(mut self, meta: Option<ResultMetaObject>) -> Self {
+        self.meta = meta;
+        self
+    }
+}
+
+impl SubscriptionsListenResult {
+    /// Creates a [`SubscriptionsListenResult`] with `result_type: "complete"`.
+    pub fn new(meta: SubscriptionsListenResultMetaObject) -> Self {
+        Self {
+            meta,
+            result_type: ResultType::COMPLETE.to_string(),
+        }
+    }
+}
+
 /// BEGIN AUTO GENERATED
 impl From<CreateMessageResult> for ResultFromClient {
     fn from(value: CreateMessageResult) -> Self {
