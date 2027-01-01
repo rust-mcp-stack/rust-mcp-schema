@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0](https://github.com/rust-mcp-stack/rust-mcp-schema/compare/v2.2.0...v2.3.0) (2027-01-01)
+
+
+### 🚀 Features
+
+* **schema-utils:** Add cache scope defaults and result builders ([#124](https://github.com/rust-mcp-stack/rust-mcp-schema/issues/124)) ([d1dada7](https://github.com/rust-mcp-stack/rust-mcp-schema/commit/d1dada7dec0dbeb01bfa7ac6111465d17704b3ea))
+
 ## [2.2.0](https://github.com/rust-mcp-stack/rust-mcp-schema/compare/v2.1.0...v2.2.0) (2027-01-01)
 
 
