@@ -1794,7 +1794,7 @@ impl From<CallToolError> for CallToolResult {
         // Convert `CallToolError` to a `CallToolResult`
         CallToolResult {
             content: vec![TextContent::new(value.to_string(), None, None).into()],
-            result_type: "complete".to_string(),
+            result_type: ResultType::COMPLETE.to_string(),
             is_error: Some(true),
             meta: None,
             structured_content: None,
@@ -2750,6 +2750,136 @@ impl InputRequest {
     }
 }
 
+//******************************//
+//** ResultType & Constructors **//
+//******************************//
+
+impl ResultType {
+    /// Result type indicating the request completed and the payload is the final result.
+    pub const COMPLETE: &'static str = "complete";
+    /// Result type indicating the server requires additional client input before retrying.
+    pub const INPUT_REQUIRED: &'static str = "input_required";
+
+    /// Creates a [`ResultType`] representing `"complete"`.
+    pub fn complete() -> Self {
+        Self(Self::COMPLETE.to_string())
+    }
+
+    /// Creates a [`ResultType`] representing `"input_required"`.
+    pub fn input_required() -> Self {
+        Self(Self::INPUT_REQUIRED.to_string())
+    }
+
+    /// Returns the underlying result type string slice.
+    pub fn as_str(&self) -> &str {
+        self.0.as_str()
+    }
+
+    /// Returns `true` if this result type is `"complete"`.
+    pub fn is_complete(&self) -> bool {
+        self.0 == Self::COMPLETE
+    }
+
+    /// Returns `true` if this result type is `"input_required"`.
+    pub fn is_input_required(&self) -> bool {
+        self.0 == Self::INPUT_REQUIRED
+    }
+}
+
+impl Default for ResultType {
+    fn default() -> Self {
+        Self::complete()
+    }
+}
+
+impl Display for ResultType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl AsRef<str> for ResultType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+
+impl PartialEq<str> for ResultType {
+    fn eq(&self, other: &str) -> bool {
+        self.0 == other
+    }
+}
+
+impl PartialEq<&str> for ResultType {
+    fn eq(&self, other: &&str) -> bool {
+        self.0 == *other
+    }
+}
+
+impl From<ResultType> for String {
+    fn from(value: ResultType) -> Self {
+        value.0
+    }
+}
+
+impl CompleteResult {
+    /// Creates a [`CompleteResult`] with `result_type` set to `"complete"`.
+    pub fn new(completion: CompleteResultCompletion) -> Self {
+        Self {
+            completion,
+            meta: None,
+            result_type: ResultType::COMPLETE.to_string(),
+        }
+    }
+
+    /// Attaches optional result metadata (`_meta`).
+    pub fn with_meta(mut self, meta: Option<ResultMetaObject>) -> Self {
+        self.meta = meta;
+        self
+    }
+}
+
+impl InputRequiredResult {
+    /// Creates an [`InputRequiredResult`] with `result_type` set to `"input_required"`.
+    pub fn new() -> Self {
+        Self {
+            input_requests: None,
+            meta: None,
+            request_state: None,
+            result_type: ResultType::INPUT_REQUIRED.to_string(),
+        }
+    }
+
+    /// Attaches optional result metadata (`_meta`).
+    pub fn with_meta(mut self, meta: Option<ResultMetaObject>) -> Self {
+        self.meta = meta;
+        self
+    }
+}
+
+impl Default for InputRequiredResult {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Result {
+    /// Creates a generic [`Result`] with `result_type` set to `"complete"`.
+    pub fn complete() -> Self {
+        Self {
+            meta: None,
+            result_type: ResultType::COMPLETE.to_string(),
+            extra: None,
+        }
+    }
+
+    /// Attaches optional result metadata (`_meta`).
+    pub fn with_meta(mut self, meta: Option<ResultMetaObject>) -> Self {
+        self.meta = meta;
+        self
+    }
+}
+
 /// BEGIN AUTO GENERATED
 impl From<CreateMessageResult> for ResultFromClient {
     fn from(value: CreateMessageResult) -> Self {
@@ -3429,7 +3559,7 @@ impl CallToolResult {
     pub fn text_content(content: Vec<TextContent>) -> Self {
         Self {
             content: content.into_iter().map(Into::into).collect(),
-            result_type: "complete".to_string(),
+            result_type: ResultType::COMPLETE.to_string(),
             is_error: None,
             meta: None,
             structured_content: None,
@@ -3438,7 +3568,7 @@ impl CallToolResult {
     pub fn image_content(content: Vec<ImageContent>) -> Self {
         Self {
             content: content.into_iter().map(Into::into).collect(),
-            result_type: "complete".to_string(),
+            result_type: ResultType::COMPLETE.to_string(),
             is_error: None,
             meta: None,
             structured_content: None,
@@ -3447,7 +3577,7 @@ impl CallToolResult {
     pub fn audio_content(content: Vec<AudioContent>) -> Self {
         Self {
             content: content.into_iter().map(Into::into).collect(),
-            result_type: "complete".to_string(),
+            result_type: ResultType::COMPLETE.to_string(),
             is_error: None,
             meta: None,
             structured_content: None,
@@ -3456,7 +3586,7 @@ impl CallToolResult {
     pub fn resource_link(content: Vec<ResourceLink>) -> Self {
         Self {
             content: content.into_iter().map(Into::into).collect(),
-            result_type: "complete".to_string(),
+            result_type: ResultType::COMPLETE.to_string(),
             is_error: None,
             meta: None,
             structured_content: None,
@@ -3465,7 +3595,7 @@ impl CallToolResult {
     pub fn embedded_resource(content: Vec<EmbeddedResource>) -> Self {
         Self {
             content: content.into_iter().map(Into::into).collect(),
-            result_type: "complete".to_string(),
+            result_type: ResultType::COMPLETE.to_string(),
             is_error: None,
             meta: None,
             structured_content: None,
@@ -3474,7 +3604,7 @@ impl CallToolResult {
     pub fn with_error(error: CallToolError) -> Self {
         Self {
             content: vec![ContentBlock::TextContent(TextContent::new(error.to_string(), None, None))],
-            result_type: "complete".to_string(),
+            result_type: ResultType::COMPLETE.to_string(),
             is_error: Some(true),
             meta: None,
             structured_content: None,
@@ -3494,7 +3624,7 @@ impl CallToolResult {
     pub fn from_content(content: Vec<ContentBlock>) -> Self {
         Self {
             content,
-            result_type: "complete".to_string(),
+            result_type: ResultType::COMPLETE.to_string(),
             is_error: None,
             meta: None,
             structured_content: None,
@@ -3726,7 +3856,7 @@ mod tests {
             RequestId::Integer(0),
             ResultFromClient::Result(Result {
                 meta: None,
-                result_type: "complete".to_string(),
+                result_type: ResultType::COMPLETE.to_string(),
                 extra: None,
             }),
         );

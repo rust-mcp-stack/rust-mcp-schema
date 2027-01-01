@@ -68,9 +68,9 @@ impl std::fmt::Display for ParseProtocolVersionError {
     }
 }
 impl std::error::Error for ParseProtocolVersionError {}
-impl TryFrom<&str> for ProtocolVersion {
-    type Error = ParseProtocolVersionError;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl std::str::FromStr for ProtocolVersion {
+    type Err = ParseProtocolVersionError;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value {
             "2024-11-05" => Ok(ProtocolVersion::V2024_11_05),
             "2025-03-26" => Ok(ProtocolVersion::V2025_03_26),
@@ -82,5 +82,11 @@ impl TryFrom<&str> for ProtocolVersion {
                 details: other.to_string(),
             }),
         }
+    }
+}
+impl TryFrom<&str> for ProtocolVersion {
+    type Error = ParseProtocolVersionError;
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        value.parse()
     }
 }

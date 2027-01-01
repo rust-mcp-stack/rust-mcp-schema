@@ -235,3 +235,77 @@ fn nullable_unsupported_shapes_still_return_errors() {
         "anyOf": [{ "type": "array", "items": { "type": "string" } }, { "type": "null" }]
     }));
 }
+
+#[test]
+fn result_type_helpers_and_traits() {
+    let default_rt = ResultType::default();
+    assert_eq!(default_rt, "complete");
+    assert_eq!(&default_rt, "complete");
+    assert_eq!(default_rt, *ResultType::COMPLETE);
+    assert_eq!(default_rt.as_str(), "complete");
+    assert_eq!(default_rt.as_ref(), "complete");
+    assert_eq!(default_rt.to_string(), "complete");
+    assert!(default_rt.is_complete());
+    assert!(!default_rt.is_input_required());
+    assert_eq!(String::from(default_rt), "complete".to_string());
+
+    let input_required = ResultType::input_required();
+    assert_eq!(input_required, ResultType::INPUT_REQUIRED);
+    assert!(input_required.is_input_required());
+    assert!(!input_required.is_complete());
+
+    let unknown = ResultType("future_type".to_string());
+    assert_eq!(unknown.as_str(), "future_type");
+    assert!(!unknown.is_complete());
+    assert!(!unknown.is_input_required());
+}
+
+#[test]
+fn complete_result_new_and_with_meta() {
+    let completion = CompleteResultCompletion {
+        has_more: Some(false),
+        total: Some(1),
+        values: vec!["en".to_string()],
+    };
+    let result = CompleteResult::new(completion).with_meta(Some(ResultMetaObject::default()));
+
+    assert_eq!(result.result_type, ResultType::COMPLETE);
+    assert!(result.meta.is_some());
+
+    let wire = serde_json::to_value(&result).expect("CompleteResult should serialize");
+    assert_eq!(wire["resultType"], "complete");
+    assert_eq!(wire["completion"]["values"], json!(["en"]));
+    assert!(wire.get("_meta").is_some());
+}
+
+#[test]
+fn input_required_result_new_and_default() {
+    let result = InputRequiredResult::new()
+        .with_request_state("state-1")
+        .with_input_requests(InputRequests(Default::default()))
+        .with_meta(Some(ResultMetaObject::default()));
+
+    assert_eq!(result.result_type, ResultType::INPUT_REQUIRED);
+    assert_eq!(result.request_state.as_deref(), Some("state-1"));
+    assert!(result.input_requests.is_some());
+    assert!(result.meta.is_some());
+
+    let wire = serde_json::to_value(&result).expect("InputRequiredResult should serialize");
+    assert_eq!(wire["resultType"], "input_required");
+    assert_eq!(wire["requestState"], "state-1");
+
+    let defaulted = InputRequiredResult::default();
+    assert_eq!(defaulted.result_type, ResultType::INPUT_REQUIRED);
+}
+
+#[test]
+fn generic_result_complete_and_with_meta() {
+    let result = Result::complete().with_meta(Some(ResultMetaObject::default()));
+    assert_eq!(result.result_type, ResultType::COMPLETE);
+    assert!(result.meta.is_some());
+    assert!(result.extra.is_none());
+
+    let wire = serde_json::to_value(&result).expect("Result should serialize");
+    assert_eq!(wire["resultType"], "complete");
+    assert!(wire.get("_meta").is_some());
+}
