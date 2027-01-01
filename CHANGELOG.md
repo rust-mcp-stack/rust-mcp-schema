@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.0](https://github.com/rust-mcp-stack/rust-mcp-schema/compare/v2.1.0...v2.2.0) (2027-01-01)
+
+
+### 🚀 Features
+
+* **schema-utils:** Add ResultType helpers and result constructors ([#122](https://github.com/rust-mcp-stack/rust-mcp-schema/issues/122)) ([396d382](https://github.com/rust-mcp-stack/rust-mcp-schema/commit/396d3821a8a19158a0091b49e4f9f3817909460e))
+
 ## [2.1.0](https://github.com/rust-mcp-stack/rust-mcp-schema/compare/v2.0.0...v2.1.0) (2026-12-22)
 
 
